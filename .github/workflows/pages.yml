@@ -1,17 +1,17 @@
 name: Deploy Web App to GitHub Pages
-'on':
+on:
   push:
     branches:
     - main
     - master
-  workflow_dispatch: null
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: 'false'
+  cancel-in-progress: false
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
 jobs:

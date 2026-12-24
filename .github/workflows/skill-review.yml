@@ -1,5 +1,5 @@
 name: Skill Review & Optimize
-'on':
+on:
   pull_request:
     paths:
     - '**/SKILL.md'

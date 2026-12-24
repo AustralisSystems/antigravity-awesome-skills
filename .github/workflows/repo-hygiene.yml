@@ -1,6 +1,6 @@
 name: Repo Hygiene
-'on':
-  workflow_dispatch: null
+on:
+  workflow_dispatch:
   schedule:
   - cron: 0 7 * * 1
 permissions:

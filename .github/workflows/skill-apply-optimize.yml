@@ -1,5 +1,5 @@
 name: Queue Skill Optimization Apply
-'on':
+on:
   issue_comment:
     types:
     - created
