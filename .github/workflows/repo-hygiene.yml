@@ -1,81 +1,50 @@
 name: Repo Hygiene
-
-on:
-  workflow_dispatch:
+'on':
+  workflow_dispatch: null
   schedule:
-    - cron: "0 7 * * 1"
-
+  - cron: 0 7 * * 1
 permissions:
   contents: write
-
 jobs:
   sync-repo-state:
-    runs-on: ubuntu-latest
+    runs-on:
+    - self-hosted
+    - linux
+    - x64
+    - au-sys
     concurrency:
       group: canonical-main-sync
-      cancel-in-progress: false
+      cancel-in-progress: 'false'
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.10"
-
-      - name: Install Python dependencies
-        run: pip install -r tools/requirements.txt
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: "lts/*"
-          cache: "npm"
-
-      - name: Install npm dependencies
-        run: npm ci
-
-      - name: Audit npm dependencies
-        run: npm audit --audit-level=high
-
-      - name: Run repo-state sync
-        run: npm run sync:repo-state
-
-      - name: Commit and push if changed
-        run: |
-          set -euo pipefail
-
-          mapfile -t managed_files < <(node tools/scripts/generated_files.js --include-mixed)
-          if [ "${#managed_files[@]}" -eq 0 ]; then
-            echo "No managed files resolved from generated_files contract."
-            exit 1
-          fi
-
-          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
-            echo "No repo-state drift detected."
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main
-          git add -- "${managed_files[@]}" || true
-
-          if git diff --cached --quiet; then
-            echo "Repo hygiene produced unmanaged drift only."
-            git status --short
-            exit 1
-          fi
-
-          if [ -n "$(git diff --name-only)" ] || [ -n "$(git ls-files --others --exclude-standard)" ]; then
-            echo "Repo hygiene produced unmanaged drift alongside canonical changes."
-            git status --short
-            exit 1
-          fi
-
-          git commit -m "chore: scheduled repo hygiene sync [ci skip]"
-          git pull origin main --rebase
-          git push origin HEAD
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.10'
+    - name: Install Python dependencies
+      run: pip install -r tools/requirements.txt
+    - name: Set up Node
+      uses: actions/setup-node@v5
+      with:
+        node-version: lts/*
+        cache: npm
+    - name: Install npm dependencies
+      run: npm ci
+    - name: Audit npm dependencies
+      run: npm audit --audit-level=high
+    - name: Run repo-state sync
+      run: npm run sync:repo-state
+    - name: Commit and push if changed
+      run: "set -euo pipefail\n\nmapfile -t managed_files < <(node tools/scripts/generated_files.js --include-mixed)\nif [\
+        \ \"${#managed_files[@]}\" -eq 0 ]; then\n  echo \"No managed files resolved from generated_files contract.\"\n  exit\
+        \ 1\nfi\n\nif git diff --quiet && [ -z \"$(git ls-files --others --exclude-standard)\" ]; then\n  echo \"No repo-state\
+        \ drift detected.\"\n  exit 0\nfi\n\ngit config user.name \"github-actions[bot]\"\ngit config user.email \"github-actions[bot]@users.noreply.github.com\"\
+        \ngit fetch origin main\ngit add -- \"${managed_files[@]}\" || true\n\nif git diff --cached --quiet; then\n  echo\
+        \ \"Repo hygiene produced unmanaged drift only.\"\n  git status --short\n  exit 1\nfi\n\nif [ -n \"$(git diff --name-only)\"\
+        \ ] || [ -n \"$(git ls-files --others --exclude-standard)\" ]; then\n  echo \"Repo hygiene produced unmanaged drift\
+        \ alongside canonical changes.\"\n  git status --short\n  exit 1\nfi\n\ngit commit -m \"chore: scheduled repo hygiene\
+        \ sync [ci skip]\"\ngit pull origin main --rebase\ngit push origin HEAD\n"

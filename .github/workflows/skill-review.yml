@@ -1,17 +1,21 @@
 name: Skill Review & Optimize
-on:
+'on':
   pull_request:
-    paths: ['**/SKILL.md']
-
+    paths:
+    - '**/SKILL.md'
 jobs:
   review:
-    runs-on: ubuntu-latest
+    runs-on:
+    - self-hosted
+    - linux
+    - x64
+    - au-sys
     permissions:
       pull-requests: write
       contents: read
     steps:
-      - uses: actions/checkout@v5
-      - uses: tesslio/skill-review-and-optimize@d81583861aaf29d1da7f10e6539efef4e27b0dd5
-        with:
-          optimize: 'true'
-          tessl-token: ${{ secrets.TESSL_API_TOKEN }}
+    - uses: actions/checkout@v5
+    - uses: tesslio/skill-review-and-optimize@d81583861aaf29d1da7f10e6539efef4e27b0dd5
+      with:
+        optimize: 'true'
+        tessl-token: ${{ secrets.TESSL_API_TOKEN }}

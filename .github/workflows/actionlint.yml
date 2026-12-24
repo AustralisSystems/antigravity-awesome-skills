@@ -1,33 +1,37 @@
 name: Actionlint
-
-on:
+'on':
   pull_request:
-    branches: ["main"]
+    branches:
+    - main
     paths:
-      - ".github/workflows/**"
+    - .github/workflows/**
   push:
-    branches: ["main"]
+    branches:
+    - main
     paths:
-      - ".github/workflows/**"
-  workflow_dispatch:
-
+    - .github/workflows/**
+  workflow_dispatch: null
 permissions:
   contents: read
-
 jobs:
   actionlint:
-    runs-on: ubuntu-latest
+    runs-on:
+    - self-hosted
+    - linux
+    - x64
+    - au-sys
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+    - name: Checkout
+      uses: actions/checkout@v5
+    - name: Download actionlint
+      env:
+        ACTIONLINT_VERSION: 1.7.12
+      run: 'set -euo pipefail
 
-      - name: Download actionlint
-        env:
-          ACTIONLINT_VERSION: "1.7.12"
-        run: |
-          set -euo pipefail
-          curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
-          tar -xzf "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+        curl -fsSLO "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
 
-      - name: Run actionlint
-        run: ./actionlint -color
+        tar -xzf "actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+
+        '
+    - name: Run actionlint
+      run: ./actionlint -color
